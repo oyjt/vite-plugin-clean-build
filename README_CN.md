@@ -42,7 +42,7 @@ export default defineConfig({
 | --- | --- | --- | --- |
 | `outputDir` | `string` | Vite `build.outDir` | 清理目录；显式相对路径以 `process.cwd()` 为基准 |
 | `patterns` | `string[]` | `[]` | 要删除的文件和目录的 glob 规则，相对清理目录匹配 |
-| `verbose` | `boolean` | `false` | 输出清理摘要和已删除路径；错误始终输出 |
+| `verbose` | `boolean` | `false` | 输出清理摘要和已删除路径；错误默认输出，设置 `silent` 后关闭 |
 | `silent` | `boolean` | `false` | 关闭插件的全部日志，包括错误日志 |
 
 默认使用 Vite 的 `build.outDir`，相对 Vite 的 `root` 解析。显式传入的相对 `outputDir` 以当前工作目录（`process.cwd()`）为基准；绝对路径直接使用。
@@ -68,7 +68,9 @@ export default {
 
 Glob 规则使用正斜杠，包括 Windows 环境。`images/**` 也会匹配父目录，因此要保留 `images/logo.png`，还需排除 `images` 目录本身。清理包含隐藏文件，不允许删除所选目录之外的文件。
 
-空规则不执行清理。清理失败会记录错误，但不会中断构建。每次成功构建后都会执行清理，包括构建监听模式，但开发服务器中不会执行。
+空规则不执行清理。插件并发删除匹配的路径，清理成功后从当前 bundle 中移除对应条目。清理失败时，插件记录错误并继续构建，bundle 保持不变。此时部分文件可能已被删除或仍在删除中。插件在每个输出的 `writeBundle` 中、文件写入完成后清理一次。监听构建同样生效，开发服务器中不执行清理。
+
+Rollup 会并行执行各插件的 `writeBundle` 钩子，因此请将 CleanBuild 放在需要读取匹配文件的插件（例如上传 source map）之后，并让这些插件同步读取文件，或在 `generateBundle` 等更早的钩子中读取。清理后新生成的文件会保留。
 
 当日志由外层插件统一管理时，可以设置 `silent: true`。该选项优先于 `verbose`，并且会隐藏清理错误。
 

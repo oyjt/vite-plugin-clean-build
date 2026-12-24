@@ -42,7 +42,7 @@ export default defineConfig({
 | --- | --- | --- | --- |
 | `outputDir` | `string` | Vite `build.outDir` | Cleanup directory; explicit relative paths resolve from `process.cwd()` |
 | `patterns` | `string[]` | `[]` | Glob patterns for files and directories to remove, relative to the cleanup directory |
-| `verbose` | `boolean` | `false` | Log a cleanup summary and the removed paths; errors are always logged |
+| `verbose` | `boolean` | `false` | Log a cleanup summary and the removed paths; errors are logged unless `silent` is set |
 | `silent` | `boolean` | `false` | Disable all plugin logs, including errors |
 
 By default, cleanup uses Vite's `build.outDir`, resolved relative to Vite's `root`. An explicit relative `outputDir` resolves from the current working directory (`process.cwd()`); an absolute path is used as provided.
@@ -68,7 +68,9 @@ export default {
 
 Glob patterns use forward slashes, including on Windows. A pattern such as `images/**` also matches the parent directory; exclude `images` itself as well as `images/logo.png` to preserve that file. Cleanup includes dotfiles and does not allow deleting outside the selected directory.
 
-Empty patterns do nothing. Cleanup errors are logged without failing the build. Cleanup runs after each successful build, including build watch mode, but not in the development server.
+Empty patterns do nothing. Cleanup errors are logged without failing the build. Matching paths are deleted concurrently. On success, deleted entries are removed from the current bundle. If cleanup fails, the bundle stays unchanged even if some files have been deleted or are still being deleted. Cleanup runs once per output in `writeBundle`, after files are written, including in watch mode. It skips the development server.
+
+Rollup runs `writeBundle` hooks in parallel across plugins, so place CleanBuild after plugins that read matching files there, such as source map uploaders, and have those plugins read files synchronously or in an earlier hook like `generateBundle`. Files created after cleanup remain on disk.
 
 Set `silent: true` when another plugin manages logging. It takes precedence over `verbose` and also hides cleanup errors.
 

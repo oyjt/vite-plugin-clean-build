@@ -1,6 +1,6 @@
 export interface CleanBuildOptions {
   /**
-   * Remove files inside the directory
+   * Directory to clean
    *
    * Defaults to Vite's build.outDir, resolved relative to Vite's root.
    * Explicit relative paths remain relative to process.cwd().
@@ -17,7 +17,7 @@ export interface CleanBuildOptions {
    */
   patterns?: string[];
   /**
-   * Log cleanup results and deleted paths. Errors are always logged.
+   * Log cleanup results and deleted paths. Errors are logged unless silent is set.
    *
    * default: false
    */

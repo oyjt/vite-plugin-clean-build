@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.1.0 (2026-12-25)
+
+- Fix cleaned files remaining in the build output ([#2](https://github.com/oyjt/vite-plugin-clean-build/issues/2)). Cleanup now runs in `writeBundle` for each output and, on success, removes deleted entries from the returned bundle. Plugins reading those files in `closeBundle` should read the assets from `generateBundle` instead.
+
+### 中文说明
+
+- 修复清理后构建输出仍保留已删除条目的问题（[#2](https://github.com/oyjt/vite-plugin-clean-build/issues/2)）。每个输出改为在 `writeBundle` 阶段清理，清理成功后同步移除构建返回结果中已删除的条目。原先在 `closeBundle` 读取这些文件的插件，请提前在 `generateBundle` 中读取资源内容。
+
 ## 2.0.1 (2026-09-22)
 
 - Clean only after successful builds and support cleanup after each build in watch mode.
